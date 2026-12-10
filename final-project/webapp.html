@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tennis Tiebreak Strategy Simulator | Interactive Web App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b2545;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 820px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            color: #1e293b;
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+        .top-bar h1 {
+            margin: 0;
+            font-size: 22px;
+            color: #0b2545;
+        }
+        .back-link {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            background: linear-gradient(135deg, #0b2545, #1e3a8a);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .player-score {
+            font-size: 44px;
+            font-weight: bold;
+            margin: 4px 0;
+        }
+        .player-label {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #93c5fd;
+        }
+        .server-badge {
+            background-color: #2563eb;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .control-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .control-card label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #0b2545;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #94a3b8;
+            font-size: 14px;
+            background-color: #ffffff;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #play-btn {
+            background-color: #16a34a;
+            color: #ffffff;
+        }
+        #play-btn:hover:not(:disabled) {
+            background-color: #15803d;
+        }
+        #play-btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+        #reset-btn {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            max-width: 180px;
+        }
+        #reset-btn:hover {
+            background-color: #cbd5e1;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+        .log-box {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            height: 210px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .win-text {
+            color: #15803d;
+            font-weight: bold;
+        }
+        .loss-text {
+            color: #dc2626;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="top-bar">
+        <h1>NCAA D1 Tiebreak Strategy Simulator</h1>
+        <a href="scratch.html" class="back-link">← Back to Scratch Page</a>
+    </div>
+
+    <div class="scoreboard">
+        <div>
+            <div class="player-label">You (BYU)</div>
+            <div class="player-score" id="user-score">0</div>
+        </div>
+        <div>
+            <div class="server-badge" id="server-indicator">Your Serve</div>
+            <div style="font-size: 12px; margin-top: 6px; color: #cbd5e1;">First to 7 (Win by 2)</div>
+        </div>
+        <div>
+            <div class="player-label">Opponent (D1)</div>
+            <div class="player-score" id="opp-score">0</div>
+        </div>
+    </div>
+
+    <div class="controls-grid">
+        <div class="control-card">
+            <label for="surface-select">Court Surface</label>
+            <select id="surface-select">
+                <option value="hard">Outdoor Hard Court (Balanced)</option>
+                <option value="indoor">Fast Indoor Hard (Favors Big Serves)</option>
+                <option value="clay">Red Clay Court (Favors High-Margin Rallies)</option>
+            </select>
+        </div>
+        <div class="control-card">
+            <label for="tactic-select">Point Strategy</label>
+            <select id="tactic-select">
+                <option value="serve_plus_one">First-Strike Serve +1 (High Reward / Moderate Risk)</option>
+                <option value="heavy_crosscourt">Heavy Crosscourt Depth (High Consistency)</option>
+                <option value="net_rush">Serve & Volley / Net Rush (High Risk / Fast Point)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="btn-row">
+        <button id="play-btn" onclick="playPoint()">Play Next Point</button>
+        <button id="reset-btn" onclick="resetMatch()">Reset Tiebreak</button>
+    </div>
+
+    <div class="stats-bar">
+        <div><strong>Points Played:</strong> <span id="stat-total">0</span></div>
+        <div><strong>Your Win Rate:</strong> <span id="stat-winrate">0%</span></div>
+        <div><strong>Avg Rally Length:</strong> <span id="stat-rally">0.0 shots</span></div>
+    </div>
+
+    <div class="log-box" id="match-log">
+        <div class="log-entry">Select your court surface and tactical pattern, then click <strong>Play Next Point</strong> to begin the 7-point tiebreak.</div>
+    </div>
+</div>
+
+<script>
+    let userScore = 0;
+    let oppScore = 0;
+    let totalPoints = 0;
+    let totalShots = 0;
+    let matchOver = false;
+
+    function isUserServing() {
+        if (totalPoints === 0) return true;
+        const block = Math.floor((totalPoints - 1) / 2);
+        return block % 2 === 1;
+    }
+
+    function updateServerUI() {
+        const badge = document.getElementById("server-indicator");
+        if (matchOver) {
+            badge.textContent = "Tiebreak Complete";
+            return;
+        }
+        badge.textContent = isUserServing() ? "Your Serve" : "Opponent Serving";
+    }
+
+    function playPoint() {
+        if (matchOver) return;
+
+        const surface = document.getElementById("surface-select").value;
+        const tactic = document.getElementById("tactic-select").value;
+        const serving = isUserServing();
+
+        // Base probability of winning point
+        let winProb = serving ? 0.58 : 0.43;
+
+        // Tactical & surface modifiers
+        if (tactic === "serve_plus_one") {
+            winProb += (surface === "indoor") ? 0.08 : 0.03;
+        } else if (tactic === "heavy_crosscourt") {
+            winProb += (surface === "clay") ? 0.09 : 0.02;
+        } else if (tactic === "net_rush") {
+            winProb += (surface === "indoor") ? 0.06 : -0.04;
+        }
+
+        // Simulate rally length
+        let rallyLength = tactic === "net_rush" ? Math.floor(Math.random() * 4) + 2 :
+                          tactic === "serve_plus_one" ? Math.floor(Math.random() * 5) + 3 :
+                          Math.floor(Math.random() * 8) + 5;
+
+        totalPoints++;
+        totalShots += rallyLength;
+
+        const userWon = Math.random() < winProb;
+        if (userWon) {
+            userScore++;
+        } else {
+            oppScore++;
+        }
+
+        document.getElementById("user-score").textContent = userScore;
+        document.getElementById("opp-score").textContent = oppScore;
+        document.getElementById("stat-total").textContent = totalPoints;
+        document.getElementById("stat-winrate").textContent = Math.round((userScore / totalPoints) * 100) + "%";
+        document.getElementById("stat-rally").textContent = (totalShots / totalPoints).toFixed(1) + " shots";
+
+        const logBox = document.getElementById("match-log");
+        const outcomeText = userWon
+            ? `<span class="win-text">Point Won (${userScore}-${oppScore})</span>`
+            : `<span class="loss-text">Point Lost (${userScore}-${oppScore})</span>`;
+        const desc = userWon
+            ? `Executed ${tactic.replace(/_/g, " ")} over a ${rallyLength}-shot rally on ${surface} court.`
+            : `Opponent countered ${tactic.replace(/_/g, " ")} after ${rallyLength} shots on ${surface} court.`;
+
+        const entry = document.createElement("div");
+        entry.className = "log-entry";
+        entry.innerHTML = `<strong>Point ${totalPoints}:</strong> ${outcomeText} — ${desc}`;
+        logBox.prepend(entry);
+
+        // Check win condition (First to 7, win by 2)
+        if ((userScore >= 7 || oppScore >= 7) && Math.abs(userScore - oppScore) >= 2) {
+            matchOver = true;
+            document.getElementById("play-btn").disabled = true;
+            const finalBanner = document.createElement("div");
+            finalBanner.className = "log-entry";
+            finalBanner.innerHTML = userScore > oppScore
+                ? `<span class="win-text">MATCH WON! You defeated your D1 opponent ${userScore}–${oppScore} in the tiebreak.</span>`
+                : `<span class="loss-text">MATCH OVER. Opponent took the tiebreak ${oppScore}–${userScore}. Click Reset to play again.</span>`;
+            logBox.prepend(finalBanner);
+        }
+
+        updateServerUI();
+    }
+
+    function resetMatch() {
+        userScore = 0;
+        oppScore = 0;
+        totalPoints = 0;
+        totalShots = 0;
+        matchOver = false;
+        document.getElementById("user-score").textContent = "0";
+        document.getElementById("opp-score").textContent = "0";
+        document.getElementById("stat-total").textContent = "0";
+        document.getElementById("stat-winrate").textContent = "0%";
+        document.getElementById("stat-rally").textContent = "0.0 shots";
+        document.getElementById("play-btn").disabled = false;
+        document.getElementById("match-log").innerHTML = `<div class="log-entry">Tiebreak reset. Choose your tactics and click <strong>Play Next Point</strong>.</div>`;
+        updateServerUI();
+    }
+</script>
+
+</body>
+</html>
